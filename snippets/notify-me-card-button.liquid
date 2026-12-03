@@ -1,0 +1,54 @@
+{%- comment -%}
+  Notify Me button for a sold-out product card. Replaces the card's disabled
+  Sold Out quick-add button and keeps the card's own button styling.
+  Clicking it opens the Notify Me popup (snippets/notify-me.liquid).
+
+  Accepts:
+  - product: {Object}
+  - variant: {Object} the sold-out variant the card shows
+  - layout: {String} 'text' (default: card-product, card-variant, card-product-metro),
+    'list' (card-product-list) or 'overlay' (card-product-overlay)
+{%- endcomment -%}
+{%- liquid
+  assign nm_image = variant.featured_image | default: product.featured_image
+  assign nm_variant_title = ''
+  unless product.has_only_default_variant
+    assign nm_variant_title = variant.title
+  endunless
+
+  case layout
+    when 'list'
+      assign nm_wrapper_class = ''
+      assign nm_button_class = 'product-card__action-button product-card__atc btn btn--secondary'
+    when 'overlay'
+      assign nm_wrapper_class = 'pcard__actions hidden md:block'
+      assign nm_button_class = 'pcard__atc btn btn--icon-circle btn--secondary'
+    else
+      assign nm_wrapper_class = 'product-card__actions product-card__main-actions'
+      assign nm_button_class = 'product-card__atc product-card__action-button btn ' | append: settings.pcard_button_style
+  endcase
+-%}
+{%- capture nm_bell -%}
+  <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+{%- endcapture -%}
+<div{% if nm_wrapper_class != blank %} class="{{ nm_wrapper_class }}"{% endif %}>
+  <button
+    type="button"
+    class="{{ nm_button_class }} notify-me-card-button"
+    data-notify-me
+    data-product-title="{{ product.title | escape }}"
+    data-variant-id="{{ variant.id }}"
+    data-variant-title="{{ nm_variant_title | escape }}"
+    data-image="{% if nm_image %}{{ nm_image | image_url: width: 200 }}{% endif %}"
+    data-source="Product card"
+    aria-haspopup="dialog"
+    aria-label="Notify me when {{ product.title | escape }} is back"
+  >
+    {%- if layout == 'list' or layout == 'overlay' -%}
+      {{ nm_bell }}
+    {%- else -%}
+      <span class="product-card__atc-icon product-card__action-icon inline-flex md:hidden">{{ nm_bell }}</span>
+      <span class="product-card__atc-text product-card__action-text">Notify me</span>
+    {%- endif -%}
+  </button>
+</div>

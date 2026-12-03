@@ -1,0 +1,168 @@
+{%- comment -%}
+  Notify Me sign-up popup, rendered once per page from layout/theme.liquid.
+  Any element with a data-notify-me attribute opens it (see assets/notify-me.js).
+  Sign-ups join the Klaviyo list in theme settings > Notify Me (Klaviyo) and get a
+  Klaviyo back-in-stock subscription for the exact variant.
+{%- endcomment -%}
+{%- if settings.notify_me_enable -%}
+  <style>
+    .notify-me-dialog {
+      width: min(440px, calc(100vw - 32px));
+      max-width: none;
+      max-height: calc(100vh - 32px);
+      padding: 0;
+      border: 0;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #0a0a0a;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      overflow: auto;
+      font-family: var(--font-body-family);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .notify-me-dialog::backdrop { background: rgba(10, 10, 10, 0.55); }
+    .notify-me-dialog[open] { animation: notify-me-pop 0.22s ease; }
+    body:has(.notify-me-dialog[open]) { overflow: hidden; }
+    .notify-me-dialog__panel { position: relative; padding: 26px 28px 24px; }
+    .notify-me-dialog__close {
+      position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; padding: 0;
+      border: 0; border-radius: 50%; background: #f0f0f0; color: #0a0a0a;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .notify-me-dialog__close svg { width: 18px; height: 18px; }
+    .notify-me-dialog__product { display: flex; gap: 12px; align-items: center; padding-right: 44px; }
+    .notify-me-dialog__product img {
+      width: 56px; height: 56px; flex: none; object-fit: cover; background: #fff;
+      border: 1px solid #e5e5e5; border-radius: 8px;
+    }
+    .notify-me-dialog .notify-me-dialog__name { margin: 0; font-weight: 800; font-size: 15px; line-height: 1.3; }
+    .notify-me-dialog .notify-me-dialog__variant { margin: 2px 0 0; font-size: 13px; color: #6b6b6b; }
+    .notify-me-dialog .notify-me-dialog__title {
+      margin: 16px 0 6px; padding: 0; font-family: var(--font-heading-family); font-weight: 900;
+      font-size: 22px; line-height: 1.15; letter-spacing: -0.01em; text-transform: none; color: #0a0a0a;
+    }
+    .notify-me-dialog .notify-me-dialog__text { margin: 0 0 14px; font-size: 14.5px; color: #3a3a3a; }
+    .notify-me-dialog__label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+    .notify-me-dialog .notify-me-dialog__input {
+      display: block; width: 100%; height: 50px; margin: 0; padding: 0 16px;
+      border: 1.5px solid #cfcfcf; border-radius: 14px; background: #ffffff; color: #0a0a0a;
+      font: inherit; font-size: 16px; box-shadow: none;
+    }
+    .notify-me-dialog .notify-me-dialog__input:focus {
+      outline: none; border-color: #0a0a0a; box-shadow: 0 0 0 3px rgba(43, 153, 255, 0.35);
+    }
+    .notify-me-dialog .notify-me-dialog__input[aria-invalid='true'] { border-color: #c81818; }
+    .notify-me-dialog .notify-me-dialog__error { margin: 6px 0 0; font-size: 13px; color: #c81818; }
+    .notify-me-dialog__actions { display: grid; gap: 10px; margin-top: 16px; }
+    .notify-me-dialog .notify-me-dialog__button {
+      --color-button: 10, 10, 10;
+      --color-button-text: 255, 255, 255;
+      --color-border: 10, 10, 10;
+      --color-button-hover-background: 43, 153, 255;
+      --color-button-hover-text: 255, 255, 255;
+      --color-button-before: #6cb8ff;
+      width: 100%;
+      background: rgb(var(--color-button));
+      color: rgb(var(--color-button-text));
+      border: 0;
+    }
+    .notify-me-dialog .notify-me-dialog__button--outline {
+      --color-button: 255, 255, 255;
+      --color-button-text: 10, 10, 10;
+      border: 1.5px solid #0a0a0a;
+    }
+    .notify-me-dialog .notify-me-dialog__button[aria-busy='true'] { cursor: progress; opacity: 0.6; }
+    .notify-me-dialog .notify-me-dialog__fine { margin: 0; text-align: center; font-size: 12px; color: #6b6b6b; }
+    .notify-me-dialog__done { text-align: center; }
+    .notify-me-dialog__done .notify-me-dialog__text { max-width: 34ch; margin-inline: auto; overflow-wrap: anywhere; }
+    .notify-me-dialog__check {
+      display: grid; place-items: center; width: 64px; height: 64px; margin: 8px auto 0;
+      border-radius: 50%; background: #23ff53; color: #0a0a0a;
+    }
+    .notify-me-dialog__check svg { width: 30px; height: 30px; }
+    .notify-me-dialog button:focus-visible { outline: 2px solid #2b99ff; outline-offset: 2px; }
+
+    @media (max-width: 767.98px) {
+      .notify-me-dialog {
+        width: 100%;
+        max-height: 92vh;
+        margin: auto 0 0;
+        border-radius: 20px 20px 0 0;
+      }
+      .notify-me-dialog[open] { animation: notify-me-rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+      .notify-me-dialog__panel { padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
+    }
+    @keyframes notify-me-pop { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+    @keyframes notify-me-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .notify-me-dialog[open] { animation: none; }
+    }
+  </style>
+
+  <dialog
+    id="NotifyMeDialog"
+    class="notify-me-dialog"
+    aria-labelledby="NotifyMeTitle"
+    data-list-id="{{ settings.notify_me_list_id | strip | escape }}"
+    data-public-key="{{ settings.notify_me_public_key | strip | escape }}"
+  >
+    <div class="notify-me-dialog__panel">
+      <button type="button" class="notify-me-dialog__close" data-notify-me-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <div data-notify-me-step="form">
+        <div class="notify-me-dialog__product">
+          <img data-notify-me-image alt="" width="56" height="56" hidden>
+          <div>
+            <p class="notify-me-dialog__name" data-notify-me-name></p>
+            <p class="notify-me-dialog__variant" data-notify-me-variant></p>
+          </div>
+        </div>
+        <h2 id="NotifyMeTitle" class="notify-me-dialog__title">Get an email when it's back</h2>
+        <p class="notify-me-dialog__text">
+          We'll email you as soon as <strong data-notify-me-what></strong> is back in stock.
+        </p>
+        <form data-notify-me-form novalidate>
+          <label class="notify-me-dialog__label" for="NotifyMeEmail">Email</label>
+          <input
+            id="NotifyMeEmail"
+            class="notify-me-dialog__input"
+            type="email"
+            name="email"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="you@example.com"
+            aria-describedby="NotifyMeError"
+          >
+          <p id="NotifyMeError" class="notify-me-dialog__error" role="alert" hidden></p>
+          <div class="notify-me-dialog__actions">
+            <button type="submit" class="btn notify-me-dialog__button" data-notify-me-submit>
+              <span>Notify me</span>
+            </button>
+            <p class="notify-me-dialog__fine">By signing up, you agree to get emails from Popdarts. Unsubscribe anytime.</p>
+          </div>
+        </form>
+      </div>
+
+      <div class="notify-me-dialog__done" data-notify-me-step="done" hidden>
+        <span class="notify-me-dialog__check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <h2 class="notify-me-dialog__title">You're on the list</h2>
+        <p class="notify-me-dialog__text">
+          We'll email <strong data-notify-me-done-email></strong> as soon as
+          <strong data-notify-me-done-what></strong> is back in stock.
+        </p>
+        <div class="notify-me-dialog__actions">
+          <button type="button" class="btn notify-me-dialog__button notify-me-dialog__button--outline" data-notify-me-close>
+            <span>Keep shopping</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="{{ 'notify-me.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}

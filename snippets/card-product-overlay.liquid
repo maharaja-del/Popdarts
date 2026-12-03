@@ -158,6 +158,8 @@
             >
               {% render 'icon-cart', name: settings.cart_icon, size: 'medium' %}
             </{{ atc_button_tag }}>
+          {%- elsif variant.available == false and settings.notify_me_enable -%}
+            {%- render 'notify-me-card-button', product: product, variant: variant, layout: 'overlay' -%}
           {%- else -%}
             {%- liquid
               if variant.available

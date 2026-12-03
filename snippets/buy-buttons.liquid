@@ -291,7 +291,10 @@
         </div>
       {%- endif -%}
 
-      <div class="product-form__buttons" id="QuantityForm-{{ section_id }}">
+      <div
+        class="product-form__buttons{% if settings.notify_me_enable and product.selected_or_first_available_variant.available == false %} notify-me-active{% endif %}"
+        id="QuantityForm-{{ section_id }}"
+      >
         {%- if block.settings.show_quantity_selector and product.quantity_price_breaks_configured? != true -%}
           {%- assign cart_qty = cart | item_count_for_variant: product.selected_or_first_available_variant.id -%}
           <div class="product-form__quantity">
@@ -351,6 +354,7 @@
           </span>
           {%- render 'loading-spinner' -%}
         </button>
+        {%- render 'notify-me-product', product: product, product_form_id: product_form_id -%}
         {%- liquid
           if product.quantity_price_breaks_configured? != true
             if show_dynamic_checkout

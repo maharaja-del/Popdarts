@@ -1,0 +1,82 @@
+{%- comment -%}
+  Notify Me button for product pages and quick view. Rendered by buy-buttons inside
+  .product-form__buttons. While the selected variant is sold out it replaces the
+  Sold Out button (and the quantity picker); assets/notify-me.js keeps it in step
+  when the shopper picks another variant.
+
+  Accepts:
+  - product: {Object}
+  - product_form_id: {String} id of the product form this button belongs to
+{%- endcomment -%}
+{%- if settings.notify_me_enable and product != blank -%}
+  {%- liquid
+    assign nm_variant = product.selected_or_first_available_variant
+    assign nm_image = nm_variant.featured_image | default: product.featured_image
+    assign nm_variant_title = ''
+    unless product.has_only_default_variant
+      assign nm_variant_title = nm_variant.title
+    endunless
+  -%}
+  <style>
+    .product-form__buttons.notify-me-active > .product-form__submit,
+    .product-form__buttons.notify-me-active > .product-form__quantity,
+    .product-form__buttons.notify-me-active > .shopify-payment-button { display: none !important; }
+    notify-me-product { display: block; flex: 1 1 100%; width: 100%; }
+    notify-me-product[hidden] { display: none !important; }
+    .notify-me-product__note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.45; color: rgba(var(--color-foreground), 0.7); }
+    .btn.notify-me-product__button {
+      --color-button: 10, 10, 10;
+      --color-button-text: 255, 255, 255;
+      --color-border: 10, 10, 10;
+      --color-button-hover-background: 43, 153, 255;
+      --color-button-hover-text: 255, 255, 255;
+      --color-button-before: #6cb8ff;
+      width: 100%;
+      padding: 0 20px;
+      background: rgb(var(--color-button));
+      color: rgb(var(--color-button-text));
+      border: 0;
+    }
+    .btn.notify-me-product__button svg { width: 18px; height: 18px; flex: none; }
+    .btn.notify-me-product__button.is-subscribed {
+      --color-button: 255, 255, 255;
+      --color-button-text: 10, 10, 10;
+      border: 1.5px solid #0a0a0a;
+    }
+    .notify-me-product__button .notify-me-product__done-label,
+    .notify-me-product__button.is-subscribed .notify-me-product__label { display: none; }
+    .notify-me-product__button.is-subscribed .notify-me-product__done-label { display: inline; }
+  </style>
+  <notify-me-product data-form-id="{{ product_form_id }}"{% if nm_variant.available %} hidden{% endif %}>
+    <button
+      type="button"
+      class="btn notify-me-product__button"
+      data-notify-me
+      data-product-title="{{ product.title | escape }}"
+      data-variant-id="{{ nm_variant.id }}"
+      data-variant-title="{{ nm_variant_title | escape }}"
+      data-image="{% if nm_image %}{{ nm_image | image_url: width: 200 }}{% endif %}"
+      data-source="Product page"
+      aria-haspopup="dialog"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="notify-me-product__label">Notify me when it's back</span>
+      <span class="notify-me-product__done-label">You're on the list</span>
+    </button>
+    <p class="notify-me-product__note">
+      <span data-notify-me-note-what>{{ nm_variant_title | default: product.title | escape }}</span> is sold out. Leave your email and we'll let you know the moment it's restocked.
+    </p>
+    <script type="application/json" data-notify-me-variants>
+      {
+        {%- for v in product.variants -%}
+          {%- assign v_image = v.featured_image | default: product.featured_image -%}
+          {{ v.id | append: '' | json }}: {
+            "title": {% if product.has_only_default_variant %}""{% else %}{{ v.title | json }}{% endif %},
+            "available": {{ v.available | json }},
+            "image": {% if v_image %}{{ v_image | image_url: width: 200 | json }}{% else %}""{% endif %}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      }
+    </script>
+  </notify-me-product>
+{%- endif -%}

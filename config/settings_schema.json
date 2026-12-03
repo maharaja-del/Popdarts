@@ -1594,5 +1594,34 @@
         "default": true
       }
     ]
+  },
+  {
+    "name": "Notify Me (Klaviyo)",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "When a product or variant is sold out, its Sold Out button becomes a Notify Me button. Sign-ups join the Klaviyo list below and get Klaviyo's back-in-stock email when that exact variant is restocked."
+      },
+      {
+        "type": "checkbox",
+        "id": "notify_me_enable",
+        "label": "Show Notify Me on sold-out products",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "notify_me_list_id",
+        "label": "Klaviyo list ID",
+        "info": "In Klaviyo: Lists & segments, open the list, then Settings. Six characters.",
+        "default": "ShH23N"
+      },
+      {
+        "type": "text",
+        "id": "notify_me_public_key",
+        "label": "Klaviyo public API key (site ID)",
+        "info": "In Klaviyo: Settings, API keys. Six characters. Never paste a private key here.",
+        "default": "VyeDqh"
+      }
+    ]
   }
 ]

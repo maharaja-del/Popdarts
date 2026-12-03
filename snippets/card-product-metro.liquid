@@ -352,6 +352,8 @@
               </span>
             </{{ atc_button_tag }}>
           </div>
+        {%- elsif variant.available == false and settings.notify_me_enable -%}
+          {%- render 'notify-me-card-button', product: product, variant: variant, layout: 'text' -%}
         {%- else -%}
           {%- form 'product',
             product,
